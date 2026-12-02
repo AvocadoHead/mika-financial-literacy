@@ -1,5 +1,5 @@
 // רכיבי UI משותפים - מיקה הסנאית
-import React from "react";
+import React, { useId } from "react";
 import { motion } from "framer-motion";
 import { useVoice } from "./audio.jsx";
 
@@ -19,12 +19,15 @@ export function Btn({ children, onClick, variant = "primary", compact = false, s
   );
 }
 
-export function Counter({ label, value, onChange, min = 0, max = 100, step = 1 }) {
+// מונה: שם לפי החפץ ("חבילות קטנות"), כפתורים לפי הפעולה ("הוסיפו חבילה קטנה").
+// noun = שם החפץ ביחיד לכפתורים, למשל "חבילה קטנה"; אם חסר, משתמשים בתווית.
+export function Counter({ label, noun, value, onChange, min = 0, max = 100, step = 1 }) {
+  const what = noun || label;
   return (
-    <div className="mk-counter" aria-label={label}>
-      <button type="button" aria-label={`הורדה ב${step}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
-      <b>{money(value)}</b>
-      <button type="button" aria-label={`הוספה של ${step}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
+    <div className="mk-counter" role="group" aria-label={label}>
+      <button type="button" aria-label={`הוציאו: ${what}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}><span aria-hidden="true">−</span></button>
+      <b role="status" aria-label={`${label}: ${money(value)}`}>{money(value)}</b>
+      <button type="button" aria-label={`הוסיפו: ${what}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}><span aria-hidden="true">+</span></button>
     </div>
   );
 }
@@ -49,15 +52,18 @@ export function ItemIcon({ kind }) {
   return <span className="mk-item-icon" role="img" aria-hidden="true">{ICONS[kind] || "🌰"}</span>;
 }
 
-export function HearAll({ label = "האזנה", clips = [], root }) {
-  const { enabled, playSeq, stop, playing, toggle } = useVoice();
+// פקד הקראה. כל פקד מזהה את עצמו: רק הפקד שהפעיל קטע משנה מצב.
+// ״השמעת השאלה״ מתחיל מיד · בזמן ניגון ״עצירת הקריינות״ · אחר כך ״השמעה חוזרת״.
+export function HearAll({ label = "השמעת השאלה", clips = [] }) {
+  const { playSeq, stop, playing, owner } = useVoice();
+  const id = useId();
   if (!clips.length) return null;
-  if (!enabled) {
-    return <Btn variant="ghost" compact onClick={toggle}>מפעילים קול כדי לשמוע</Btn>;
-  }
+  const mine = owner === id;
+  const active = mine && playing;
+  const text = active ? "עצירת הקריינות" : mine ? "השמעה חוזרת" : label;
   return (
-    <Btn variant="secondary" compact onClick={() => (playing ? stop() : playSeq(clips))}>
-      {playing ? "עוצרים" : `▶ ${label}`}
+    <Btn variant="secondary" compact selected={active} onClick={() => (active ? stop() : playSeq(clips, id))}>
+      <span aria-hidden="true">{active ? "■" : mine ? "↻" : "▶"}</span> {text}
     </Btn>
   );
 }

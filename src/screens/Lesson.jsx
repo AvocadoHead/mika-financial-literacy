@@ -8,26 +8,20 @@ import { useCourse } from "../store.jsx";
 import { useVoice } from "../audio.jsx";
 import { Mika, MikaPanel } from "../components/Mika.jsx";
 import { Btn, HearAll } from "../ui.jsx";
-import Games from "../games/games.jsx";
+import Games from "../challenges/index.jsx";
+import { lessonLines } from "../content/lessonLines.js";
+import { challengeCopy } from "../content/challengeCopy.js";
 
 const FEELINGS = ["נהניתי", "היה מבלבל", "גיליתי משהו", "אני גאה בעצמי", "רוצה לנסות שוב"];
-const burst = () => confetti({ particleCount: 90, spread: 75, origin: { y: 0.7 }, colors: ["#b06a32", "#4a7c43", "#e8b64c", "#efd9b8"] });
+const reduceMotion = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const burst = () => reduceMotion() ? undefined : confetti({ disableForReducedMotion: true, particleCount: 90, spread: 75, origin: { y: 0.7 }, colors: ["#b06a32", "#4a7c43", "#e8b64c", "#efd9b8"] });
 
 export default function LessonScreen({ id }) {
   const l = lessons.find((x) => x.id === id);
+  const lines = lessonLines[l.id] || {};
   const { p, update, ready } = useCourse();
-  const { say, stop, guide, read, enabled, playSeq, mood, setMood } = useVoice();
+  const { say, sayNow, stop, guide, mood, setMood } = useVoice();
   const [stage, setStage] = useState(0);
-  const narrated = useRef("");
-
-  useEffect(() => {
-    if (!enabled) return;
-    const key = `${l.id}:${stage}`;
-    if (narrated.current === key) return;
-    narrated.current = key;
-    const t = window.setTimeout(() => playSeq(stageClips(l.id, stage)), 600);
-    return () => window.clearTimeout(t);
-  }, [stage, l.id, enabled]);
 
   const c1 = p.challenges.includes(`${l.id}.1`);
   const c2 = p.challenges.includes(`${l.id}.2`);
@@ -42,9 +36,20 @@ export default function LessonScreen({ id }) {
   };
 
   useEffect(() => {
-    guide(`היום נלמד: ${l.goal} אפשר להתחיל לשחק מיד, או לבקש שאסביר את ההרפתקה.`);
+    guide(`היום נלמד: ${l.goal}`);
     return () => stop();
   }, [l.id]);
+
+  // בכל מעבר שלב: מיקוד בכותרת החדשה, גלילה לראש, עצירת כל קריינות (גם ממתינה).
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const t = window.requestAnimationFrame(() => {
+      const h = document.querySelector("[data-stage-title]");
+      if (h) h.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(t);
+  }, [stage, l.id]);
 
   const change = (n) => {
     stop();
@@ -63,9 +68,11 @@ export default function LessonScreen({ id }) {
     say(l.id === 12 ? "finale" : "complete", "happy");
     burst();
     window.setTimeout(burst, 450);
+    window.requestAnimationFrame(() => document.querySelector("[data-after-finish]")?.focus());
   };
 
   const nextLesson = lessons.find((x) => x.id === l.id + 1);
+  const titleOf = (part) => (challengeCopy[`${l.id}.${part}`] || {}).title || `אתגר ${l.id}.${part}`;
 
   return (
     <article className="mk-lesson">
@@ -78,7 +85,7 @@ export default function LessonScreen({ id }) {
         <span className="mk-lesson-num">{pad(l.id)}</span>
         <div>
           <p className="mk-kicker">{levels[l.level].name} · שיעור {l.id} מתוך {lessons.length}</p>
-          <h2>{l.icon} {l.title}</h2>
+          <h2><span aria-hidden="true">{l.icon}</span> {l.title}</h2>
           <p>{l.subtitle}</p>
         </div>
       </div>
@@ -92,32 +99,31 @@ export default function LessonScreen({ id }) {
           <button key={s} type="button" aria-current={stage === i ? "step" : undefined}
             className={stage === i ? "mk-selected" : ""} onClick={() => change(i)}>
             <span>{i + 1}</span>
-            <b>{s}{(i === 1 && c1) || (i === 2 && c2) || (i === 4 && done) ? " ✓" : ""}</b>
+            <b>{s}{(i === 1 && c1) || (i === 2 && c2) || (i === 3 && p.missions.includes(l.id)) || (i === 4 && done) ? " ✓" : ""}</b>
           </button>
         ))}
       </nav>
 
-      <AnimatePresence mode="wait">
-        <motion.div key={`${l.id}-${stage}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }} className="mk-stage">
+      <div key={`${l.id}-${stage}`} className="mk-stage">
 
           {stage === 0 && (
             <>
               <section className="mk-story">
                 <p className="mk-kicker">פרק {l.id} ביומן של מיקה</p>
-                <h3>רגע לפני שמתחילים</h3>
-                <HearAll label="האזנה לסיפור ולכלים" clips={stageClips(l.id, 0)} />
+                <h3 tabIndex={-1} data-stage-title>{lines.opener || "רגע לפני שמתחילים"}</h3>
+                <HearAll label="השמעת הסיפור והכלים" clips={stageClips(l.id, 0)} />
                 <p>{l.story}</p>
-                <Btn variant="secondary" onClick={() => say(`intro${pad(l.id)}`, "talking")}>מיקה מסבירה את המשחק</Btn>
+                <HearAll label="מיקה מסבירה את המשחק" clips={[`intro${pad(l.id)}`]} />
                 <p className="mk-smallprint">ההקלטה מסבירה את האתגרים. הסיפור וכללי הפעולות מופיעים גם בכתב.</p>
               </section>
               <h3>ארגז הכלים של היום</h3>
               <div className="mk-ideas">
                 {l.ideas.map((idea, i) => (
-                  <motion.div className="mk-idea" key={idea.title} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
+                  <div className="mk-idea" key={idea.title}>
                     <span className="mk-idea-num">{i + 1}</span>
                     <h4>{idea.title}</h4>
                     <p>{idea.text}</p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
               <Btn onClick={() => change(1)}>מנסים בידיים, מתחילים באתגר {l.id}.1</Btn>
@@ -126,51 +132,50 @@ export default function LessonScreen({ id }) {
 
           {(stage === 1 || stage === 2) && (
             <div inert={!ready ? true : undefined}>
-              <Games id={l.id} part={stage} onPass={() => pass(stage)} key={`${l.id}.${stage}`} />
-              <div className="mk-stage-nav">
-                {stage === 1 ? <Btn onClick={() => change(2)} disabled={!c1}>להמשיך לאתגר {l.id}.2</Btn> : <Btn onClick={() => change(3)} disabled={!c2}>ממשיכים לשיחה ולמשימה</Btn>}
-              </div>
+              <Games id={l.id} part={stage} onPass={() => pass(stage)}
+                alreadyDone={stage === 1 ? c1 : c2}
+                nextLabel={stage === 1 ? `לאתגר ${l.id}.2` : "למשימה"}
+                onContinue={() => change(stage === 1 ? 2 : 3)}
+                key={`${l.id}.${stage}`} />
             </div>
           )}
 
-          {stage === 3 && <MissionStage l={l} />}
+          {stage === 3 && <MissionStage l={l} lines={lines} onNext={() => change(4)} />}
 
           {stage === 4 && (
-            <JournalStage l={l} done={done} c1={c1} c2={c2} onFinish={finish} />
+            <JournalStage l={l} lines={lines} done={done} c1={c1} c2={c2} titleOf={titleOf} go={change} onFinish={finish} />
           )}
-        </motion.div>
-      </AnimatePresence>
 
-      {done && nextLesson && (
-        <div className="mk-next">
-          <Btn onClick={() => navigate(`/lesson/${nextLesson.id}`)}>לשיעור הבא: {nextLesson.icon} {nextLesson.title}</Btn>
-        </div>
-      )}
-      {done && !nextLesson && (
-        <div className="mk-next">
-          <Btn onClick={() => navigate("/")}>חוזרים למפת היער</Btn>
-        </div>
-      )}
+          {stage === 4 && done && (
+            <div className="mk-next">
+              {nextLesson
+                ? <Btn onClick={() => navigate(`/lesson/${nextLesson.id}`)} className="mk-after" >{`לשיעור הבא: ${nextLesson.title}`}</Btn>
+                : <Btn onClick={() => navigate("/")}>חזרה למפת היער</Btn>}
+            </div>
+          )}
+      </div>
     </article>
   );
 }
 
-function MissionStage({ l }) {
+function MissionStage({ l, lines, onNext }) {
   const { p, update, ready } = useCourse();
-  const { read } = useVoice();
   const done = p.missions.includes(l.id);
   const toggle = () => update({ ...p, missions: done ? p.missions.filter((i) => i !== l.id) : [...p.missions, l.id] });
   return (
     <>
       <section className="mk-mission">
         <p className="mk-kicker">מחוץ למסך · בלי קנייה</p>
-        <h3>{l.mission.title}</h3>
-        <HearAll label="האזנה למשימה" clips={[`l${pad(l.id)}-mission`]} />
+        <h3 tabIndex={-1} data-stage-title>{l.mission.title}</h3>
+        {lines.mission && <p className="mk-lead">{lines.mission}</p>}
+        <HearAll label="השמעת המשימה" clips={[`l${pad(l.id)}-conv`, `l${pad(l.id)}-mission`]} />
         <p>{l.mission.how}</p>
         <p><b>{l.mission.return}</b></p>
         <Btn variant="secondary" selected={done} disabled={!ready} onClick={toggle}>
           {done ? "✓ המשימה נעשתה" : "סמנו אחרי שעשיתם את המשימה"}
         </Btn>
+        <p className="mk-smallprint">המשימה היא מחוץ למסך ואינה תנאי להמשך.</p>
+        <Btn onClick={onNext}>{done ? "ליומן המסע" : "נעשה אחר כך, ליומן המסע"}</Btn>
       </section>
       {l.stretch && (
         <section className="mk-stretch">
@@ -182,7 +187,7 @@ function MissionStage({ l }) {
   );
 }
 
-function JournalStage({ l, done, c1, c2, onFinish }) {
+function JournalStage({ l, lines, done, c1, c2, titleOf, go, onFinish }) {
   const { p, update } = useCourse();
   const [text, setText] = useState(p.journal[l.id] || "");
   const feelings = p.feelings[l.id] || [];
@@ -191,13 +196,16 @@ function JournalStage({ l, done, c1, c2, onFinish }) {
     const cur = feelings.includes(f) ? feelings.filter((x) => x !== f) : [...feelings, f];
     update({ ...p, feelings: { ...p.feelings, [l.id]: cur } });
   };
+  const ready = c1 && c2;
+  const last = l.id === 12;
   return (
     <section className="mk-journal">
       <p className="mk-kicker">יומן המסע</p>
-      <h3>{l.takeaway ? "לוקחים איתנו" : "יומן המסע"}</h3>
+      <h3 tabIndex={-1} data-stage-title>{l.takeaway ? "לוקחים איתנו" : "יומן המסע"}</h3>
       {l.takeaway && <p className="mk-takeaway">{l.takeaway}</p>}
-      <HearAll label="האזנה ליומן" clips={[`l${pad(l.id)}-journal`]} />
-      <p>מה לוקחים מהשיעור לחיים? אפשר לכתוב או להגיד בקול למבוגר.</p>
+      {lines.journal && <p className="mk-lead">{lines.journal}</p>}
+      <HearAll label="השמעת היומן" clips={[`l${pad(l.id)}-journal`]} />
+      <p>מה לוקחים מהשיעור לחיים? אפשר לכתוב, להגיד בקול למבוגר, או לדלג ולכתוב אחר כך.</p>
       <textarea
         value={text}
         onChange={(e) => saveText(e.target.value)}
@@ -207,13 +215,18 @@ function JournalStage({ l, done, c1, c2, onFinish }) {
       />
       <div className="mk-feelings">
         {FEELINGS.map((f) => (
-          <button key={f} type="button" className={feelings.includes(f) ? "mk-selected" : ""} onClick={() => toggleFeeling(f)}>{f}</button>
+          <button key={f} type="button" aria-pressed={feelings.includes(f)} className={feelings.includes(f) ? "mk-selected" : ""} onClick={() => toggleFeeling(f)}>{f}</button>
         ))}
       </div>
-      <Btn onClick={onFinish} disabled={!(c1 && c2)}>
-        {done ? "השיעור הושלם ✓" : "מסיימים את השיעור"}
-      </Btn>
-      {!(c1 && c2) && <p className="mk-smallprint">כדי לסיים שיעור צריך להשלים את שני האתגרים. אפשר לחזור אליהם בכל רגע.</p>}
+      {!ready && (
+        <div className="mk-missing" role="status">
+          <p>כדי לסיים את השיעור צריך להשלים את שני האתגרים. אפשר לחזור אליהם בכל רגע, ההתקדמות נשמרת.</p>
+          {!c1 && <Btn variant="secondary" onClick={() => go(1)}>חזרה לאתגר {l.id}.1: {titleOf(1)}</Btn>}
+          {!c2 && <Btn variant="secondary" onClick={() => go(2)}>חזרה לאתגר {l.id}.2: {titleOf(2)}</Btn>}
+        </div>
+      )}
+      {ready && !done && <Btn onClick={onFinish}>{last ? "מסיימים את המסע" : "מסיימים את השיעור"}</Btn>}
+      {done && <p className="mk-finished" role="status" tabIndex={-1} data-after-finish>{last ? "סיימתם את המסע" : "השיעור הושלם ✓"}</p>}
     </section>
   );
 }

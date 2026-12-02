@@ -8,6 +8,12 @@ const narrUrl = (logical) => `audio/narr/${logical}.mp3`;
 const VoiceCtx = createContext(null);
 
 export function VoiceProvider({ children }) {
+  // enabled = תגובות קוליות אוטומטיות (הצלחה/ניסיון חוזר). כבוי כברירת מחדל.
+  // הקראת שאלה וסיפור היא פעולה מפורשת של הילד דרך HearAll ואינה תלויה בכך.
+  const [enabled, setEnabled] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [owner, setOwner] = useState(null);
+  const [guide, setGuide] = useState("");
   const [mood, setMoodState] = useState("idle");
   const moodTimer = useRef(null);
   const onMood = useCallback((m) => {
@@ -15,65 +21,89 @@ export function VoiceProvider({ children }) {
     setMoodState(m);
     if (m !== "idle") moodTimer.current = window.setTimeout(() => setMoodState("idle"), 2800);
   }, []);
-  const [enabled, setEnabled] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [guide, setGuide] = useState("");
+
   const audioRef = useRef(null);
-  const queueRef = useRef(Promise.resolve());
+  const genRef = useRef(0);        // כל עצירה/התחלה מקדמת את הדור ומבטלת כל מה שממתין
+  const finishRef = useRef(null);  // מסיים הבטחה של קטע שמנגן כדי שהתור לא יתקע
 
   const stop = useCallback(() => {
-    if (audioRef.current) { try { audioRef.current.pause(); audioRef.current.currentTime = 0; } catch (e) {} }
-    queueRef.current = Promise.resolve();
+    genRef.current += 1;
+    const a = audioRef.current;
+    audioRef.current = null;
+    if (a) {
+      a.onended = null; a.onerror = null;
+      try { a.pause(); a.currentTime = 0; } catch (e) {}
+    }
+    if (finishRef.current) { const f = finishRef.current; finishRef.current = null; f(); }
     setPlaying(false);
   }, []);
 
-  const playOne = useCallback((url) => new Promise((resolve) => {
+  const playOne = useCallback((url, gen) => new Promise((resolve) => {
+    if (gen !== genRef.current) return resolve();
     const a = new Audio(url);
     audioRef.current = a;
-    a.onended = resolve;
-    a.onerror = resolve;
-    a.play().then(() => setPlaying(true)).catch(resolve);
+    let settled = false;
+    const done = () => { if (settled) return; settled = true; if (finishRef.current === done) finishRef.current = null; resolve(); };
+    finishRef.current = done;
+    a.onended = done;
+    a.onerror = done;
+    a.play().then(() => { if (gen === genRef.current) setPlaying(true); }).catch(done);
   }), []);
 
-  const playSeq = useCallback((clips) => {
-    if (!enabled) return Promise.resolve();
+  // ניגון מפורש. owner = מזהה הפקד שהפעיל, כדי שרק הוא ישנה מצב.
+  const playSeq = useCallback((clips, who = null) => {
     stop();
-    queueRef.current = (async () => {
-      for (const c of clips) { await playOne(narrUrl(c)); }
-      setPlaying(false);
+    const gen = genRef.current;
+    setOwner(who);
+    return (async () => {
+      for (const c of clips) {
+        if (gen !== genRef.current) return;
+        await playOne(FEEDBACK.includes(c) ? fbUrl(c) : narrUrl(c), gen);
+      }
+      if (gen === genRef.current) setPlaying(false);
     })();
-    return queueRef.current;
-  }, [enabled, stop, playOne]);
+  }, [stop, playOne]);
 
-  const say = useCallback((name, mood) => {
-    if (mood && onMood) onMood(mood);
-    if (!enabled) return;
+  const playFeedback = useCallback((name, who = null) => {
     stop();
-    queueRef.current = playOne(fbUrl(name)).then(() => setPlaying(false));
-  }, [enabled, stop, playOne, onMood]);
+    const gen = genRef.current;
+    setOwner(who);
+    return playOne(fbUrl(name), gen).then(() => { if (gen === genRef.current) setPlaying(false); });
+  }, [stop, playOne]);
 
-  const react = useCallback((text, clip = "success", mood = "happy") => {
-    if (onMood) onMood(mood);
+  // תגובה קולית אוטומטית: רק כשהמתג פעיל.
+  const say = useCallback((name, m) => {
+    if (m) onMood(m);
+    if (enabled) playFeedback(name, "reaction");
+  }, [enabled, playFeedback, onMood]);
+
+  // פעולה מפורשת של הילד (כפתור): מנגן תמיד.
+  const sayNow = useCallback((name, m) => {
+    if (m) onMood(m);
+    playFeedback(name, "explicit");
+  }, [playFeedback, onMood]);
+
+  const react = useCallback((text, clip = "success", m = "happy") => {
+    onMood(m);
     if (clip) say(clip);
   }, [say, onMood]);
 
-  const read = useCallback((logical, mood) => {
-    if (mood && onMood) onMood(mood);
-    if (!enabled) return;
-    stop();
-    queueRef.current = playOne(narrUrl(logical)).then(() => setPlaying(false));
-  }, [enabled, stop, playOne, onMood]);
+  const read = useCallback((logical, m, who = "read") => {
+    if (m) onMood(m);
+    playSeq([logical], who);
+  }, [playSeq, onMood]);
 
   const toggle = useCallback(() => {
     setEnabled((v) => { if (v) stop(); return !v; });
   }, [stop]);
 
-  const value = { mood, setMood: onMood, enabled, playing, guide, setGuide: setGuide, guide2: guide, say, react, read, stop, playSeq, toggle, guideSet: setGuide };
+  useEffect(() => () => { genRef.current += 1; }, []);
+
+  const value = { mood, setMood: onMood, enabled, playing, owner, guide, setGuide, say, sayNow, react, read, stop, playSeq, toggle };
   return <VoiceCtx.Provider value={value}>{children}</VoiceCtx.Provider>;
 }
 
 export function useVoice() {
   const v = useContext(VoiceCtx);
-  // שמירה על תאימות לשמות מהאפליקציה המקורית
   return { ...v, guide: v.setGuide, guideText: v.guide };
 }

@@ -549,7 +549,7 @@ function Final({ part, pass, retry }) {
     ] });
   }
 
-function GamesCore({ id: id2, part, onPass }) {
+function GamesCore({ id: id2, part, onPass, onContinue, nextLabel, alreadyDone }) {
     const { react, say } = useBalut();
     const [feedback, setFeedback] = useState(""), [passed, setPassed] = useState(false), [hearClips, setHearClips] = useState([]);
     const pass = (text, clip = "success") => {
@@ -572,17 +572,21 @@ function GamesCore({ id: id2, part, onPass }) {
           part
         ] }),
         /* @__PURE__ */ jsx("span", { children: passed ? "✓ התנסינו ובדקנו" : "בונים \xB7 מנסים \xB7 משנים" }),
-        /* @__PURE__ */ jsx(HearAll, { label: "האזנה לאתגר", clips: hearClips.length ? hearClips : [`l${String(id2).padStart(2, "0")}-ch${part}-task`] })
+        /* @__PURE__ */ jsx(HearAll, { label: "השמעת השאלה", clips: hearClips.length ? hearClips : [`l${String(id2).padStart(2, "0")}-ch${part}-task`] })
       ] }),
       id2 === 1 ? /* @__PURE__ */ jsx(Pack, { ...props }) : id2 === 2 ? /* @__PURE__ */ jsx(Shop, { ...props }) : id2 === 3 ? /* @__PURE__ */ jsx(Save, { ...props }) : id2 === 4 ? /* @__PURE__ */ jsx(Budget, { ...props }) : id2 === 5 ? /* @__PURE__ */ jsx(Advert, { ...props }) : id2 === 6 ? /* @__PURE__ */ jsx(Stall, { ...props }) : id2 === 7 ? /* @__PURE__ */ jsx(Interest, { ...props }) : id2 === 8 ? /* @__PURE__ */ jsx(Garden, { ...props }) : id2 === 9 ? /* @__PURE__ */ jsx(Compound, { ...props }) : id2 === 10 ? /* @__PURE__ */ jsx(Spread, { ...props }) : id2 === 11 ? /* @__PURE__ */ jsx(Basket, { ...props }) : /* @__PURE__ */ jsx(Final, { ...props }),
       feedback && /* @__PURE__ */ jsxs("div", { className: `bl-feedback ${passed ? "bl-pass" : ""}`, role: "status", children: [
         /* @__PURE__ */ jsx("b", { children: passed ? "עלה חדש ביומן היער" : "בודקים עוד צעד" }),
-        /* @__PURE__ */ jsx("p", { children: feedback })
+        /* @__PURE__ */ jsx("p", { children: feedback }),
+        passed && /* @__PURE__ */ jsx(ne2, { onClick: onContinue, children: nextLabel || "לאתגר הבא" })
+      ] }),
+      !feedback && alreadyDone && /* @__PURE__ */ jsxs("div", { className: "bl-feedback bl-pass", role: "status", children: [
+        /* @__PURE__ */ jsx("p", { children: "כבר השלמתם את האתגר הזה. אפשר לשחק שוב או להמשיך." }),
+        /* @__PURE__ */ jsx(ne2, { onClick: onContinue, children: nextLabel || "לאתגר הבא" })
       ] }),
       /* @__PURE__ */ jsxs("details", { className: "bl-hint", children: [
         /* @__PURE__ */ jsx("summary", { children: "פותחים רמז קטן" }),
-        /* @__PURE__ */ jsx("p", { children: hints[id2 - 1][part - 1] }),
-        /* @__PURE__ */ jsx(ne2, { variant: "ghost", compact: true, onClick: () => say("pause", "thinking"), children: "מיקה, תזכירי לי שמותר לעצור" })
+        /* @__PURE__ */ jsx("p", { children: hints[id2 - 1][part - 1] })
       ] })
     ] });
   }
