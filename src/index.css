@@ -388,3 +388,12 @@ bdi, .bl-tag bdi { unicode-bidi: isolate; }
 .bl-crossed { text-decoration: line-through; opacity: 0.6; }
 .bl-ad button { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 0.5rem; text-align: start; margin: 0.3rem 0; }
 .bl-ad button small { color: var(--ink-soft); white-space: nowrap; }
+
+.bl-lines, .bl-axis, .bl-rules { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.3rem; }
+.bl-windows { display: grid; gap: 0.5rem; }
+.bl-choice { border: 0; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.4rem; }
+.bl-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
+.bl-table th, .bl-table td { border: 1px solid var(--line); padding: 0.35rem; text-align: center; }
+.bl-label, .bl-bar-note { color: var(--ink-soft); font-size: 0.9rem; }
+.bl-ask input { font: inherit; width: 6rem; padding: 0.4rem; margin-inline-start: 0.4rem; }
+.bl-ad .bl-selected { border-color: var(--leaf); }
