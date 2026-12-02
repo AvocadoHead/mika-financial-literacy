@@ -26,8 +26,8 @@ export function MikaPanel({ mood, text }) {
       <div className="mk-panel-body">
         <div className="mk-panel-row">
           <b>מיקה</b>
-          <button type="button" className="mk-sound" onClick={() => (enabled ? (playing ? (stop(), toggle()) : toggle()) : toggle())} aria-pressed={enabled}>
-            {enabled ? "🔊 הקול פעיל" : "🔇 הפעלת קול"}
+          <button type="button" className="mk-sound" onClick={toggle} aria-pressed={enabled}>
+            {enabled ? "🔊 תגובות בקול: פעיל" : "🔇 תגובות בקול: כבוי"}
           </button>
         </div>
         {text ? <p>{text}</p> : <p>שלום! אני מיקה. ביחד נלמד איך לתכנן, לבחור ולחסוך לחורף.</p>}

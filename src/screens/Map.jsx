@@ -19,7 +19,7 @@ const TRAIL_PATH = "M 76.0 92.0 L 75.9 91.2 L 75.5 90.5 L 75.0 89.7 L 74.1 89.0 
 
 export default function MapScreen() {
   const { p, savedMessage } = useCourse();
-  const { say, guideText } = useVoice();
+  const { sayNow, guideText } = useVoice();
   const next = lessons.find((l) => !p.done.includes(l.id));
   const nextId = next ? next.id : 12;
   const mikaStop = STOPS[nextId - 1];
@@ -37,7 +37,7 @@ export default function MapScreen() {
             <Link className="mk-btn mk-btn-primary" to={next ? `/lesson/${next.id}` : "/lesson/12"}>
               {p.done.length ? "ממשיכים בהרפתקה" : "יוצאים לדרך עם מיקה"}
             </Link>
-            <button type="button" className="mk-btn mk-btn-secondary" onClick={() => say("welcome", "happy")}>פוגשים את מיקה</button>
+            <button type="button" className="mk-btn mk-btn-secondary" onClick={() => sayNow("welcome", "happy")}>פוגשים את מיקה</button>
           </div>
           <p className="mk-smallprint">כדי לשמוע: מפעילים את הקול ליד מיקה ואז לוחצים על ״פוגשים את מיקה״. אפשר לשחק גם בלי צליל.</p>
         </div>
