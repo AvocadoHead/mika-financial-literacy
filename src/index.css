@@ -345,3 +345,32 @@ main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 0 1rem 4
   .mk-trail { height: 760px; }
   .mk-stop-dot { width: 50px; height: 50px; font-size: 1.05rem; }
 }
+
+/* --- תבנית אתגר אחידה --- */
+.bl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bl-game h3:focus, .mk-stage h3:focus, .bl-round h4:focus, .mk-finished:focus { outline: 3px solid var(--leaf); outline-offset: 4px; border-radius: var(--r-sm); }
+.bl-game button, .bl-game .mk-btn, .mk-counter button, .mk-journal button, .mk-mission .mk-btn { min-height: 44px; }
+.mk-counter button { width: 2.9rem; height: 2.9rem; min-width: 44px; }
+.bl-round { border-block-end: 2px dashed var(--line); padding-block-end: 0.5rem; margin-block-end: 0.6rem; }
+.bl-round h4 { margin: 0; font-size: 1.05rem; color: var(--forest-deep); }
+.bl-round p { margin: 0.25rem 0 0; font-size: 0.95rem; }
+.bl-round-summary { color: var(--ink-soft); }
+.bl-bag, .bl-pocket { background: var(--surface); border: 2px solid var(--line); border-radius: var(--r-lg); padding: 0.6rem 0.8rem; margin: 0.6rem 0; }
+.bl-bag ul { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.bl-bag li { background: var(--leaf-soft); border: 1px solid var(--leaf); border-radius: var(--r-sm); padding: 0.2rem 0.6rem; }
+.bl-bag .bl-bag-empty { background: transparent; border: 1px dashed var(--line); color: var(--ink-soft); }
+.bl-waiting { color: var(--acorn-deep); font-weight: 700; }
+.bl-cards2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin: 0.6rem 0; }
+.bl-card2 { background: var(--surface); border: 2px solid var(--line); border-radius: var(--r-lg); padding: 0.6rem 0.8rem; display: grid; gap: 0.15rem; }
+.bl-card2 span { font-variant-numeric: tabular-nums; }
+.bl-questions fieldset { border: 0; padding: 0; margin: 0.6rem 0; display: grid; gap: 0.4rem; }
+.bl-questions legend { font-weight: 800; margin-bottom: 0.3rem; }
+.bl-feedback[hidden] { display: none; }
+.bl-feedback.bl-step { background: var(--honey-soft); border-color: var(--honey); }
+.bl-feedback .mk-btn { margin-top: 0.6rem; }
+.mk-lead { font-size: 1.05rem; font-weight: 700; color: var(--forest-deep); }
+.mk-missing { background: var(--honey-soft); border-inline-start: 4px solid var(--honey); border-radius: var(--r-sm); padding: 0.6rem 0.8rem; margin: 0.8rem 0; display: grid; gap: 0.5rem; }
+.mk-missing p { margin: 0; }
+bdi, .bl-tag bdi { unicode-bidi: isolate; }
+.mk-steps button { min-height: 44px; }
+.bl-game .mk-btn-primary { background: var(--forest); color: #fff; border-color: var(--forest-deep); box-shadow: 0 3px 0 var(--forest-deep); }
