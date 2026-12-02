@@ -113,7 +113,7 @@ export default function LessonScreen({ id }) {
                 <h3 tabIndex={-1} data-stage-title>{lines.opener || "רגע לפני שמתחילים"}</h3>
                 <HearAll label="השמעת הסיפור והכלים" clips={stageClips(l.id, 0)} />
                 <p>{l.story}</p>
-                <Btn variant="secondary" onClick={() => sayNow(`intro${pad(l.id)}`, "talking")}>מיקה מסבירה את המשחק</Btn>
+                <HearAll label="מיקה מסבירה את המשחק" clips={[`intro${pad(l.id)}`]} />
                 <p className="mk-smallprint">ההקלטה מסבירה את האתגרים. הסיפור וכללי הפעולות מופיעים גם בכתב.</p>
               </section>
               <h3>ארגז הכלים של היום</h3>

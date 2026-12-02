@@ -73,8 +73,12 @@ export function Challenge({ id, part, title, instruction, clips, onPass, onConti
           </>
         )}
         {!fb && alreadyDone && <p>כבר השלמתם את האתגר הזה. אפשר לשחק שוב או להמשיך.</p>}
-        {(passed || (alreadyDone && !fb)) && <Btn onClick={onContinue}>{copy.nextLabel || nextLabel || "לאתגר הבא"}</Btn>}
       </div>
+      {(passed || alreadyDone) && (
+        <div className="bl-continue">
+          <Btn onClick={onContinue}>{copy.nextLabel || nextLabel || "לאתגר הבא"}</Btn>
+        </div>
+      )}
       {hint && (
         <details className="bl-hint">
           <summary>פותחים רמז קטן</summary>
