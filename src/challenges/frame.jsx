@@ -73,7 +73,7 @@ export function Challenge({ id, part, title, instruction, clips, onPass, onConti
           </>
         )}
         {!fb && alreadyDone && <p>כבר השלמתם את האתגר הזה. אפשר לשחק שוב או להמשיך.</p>}
-        {(passed || (alreadyDone && !fb)) && <Btn onClick={onContinue}>{nextLabel || copy.nextLabel || "לאתגר הבא"}</Btn>}
+        {(passed || (alreadyDone && !fb)) && <Btn onClick={onContinue}>{copy.nextLabel || nextLabel || "לאתגר הבא"}</Btn>}
       </div>
       {hint && (
         <details className="bl-hint">
@@ -84,3 +84,6 @@ export function Challenge({ id, part, title, instruction, clips, onPass, onConti
     </section>
   );
 }
+
+// זיכרון קצר בתוך ההפעלה (לא נשמר בדפדפן) להשוואה בין אתגרים באותו שיעור, למשל 4.1 -> 4.2 ו-10.1.
+export const sessionCarry = {};

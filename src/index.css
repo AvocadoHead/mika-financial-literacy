@@ -374,3 +374,17 @@ main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 0 1rem 4
 bdi, .bl-tag bdi { unicode-bidi: isolate; }
 .mk-steps button { min-height: 44px; }
 .bl-game .mk-btn-primary { background: var(--forest); color: #fff; border-color: var(--forest-deep); box-shadow: 0 3px 0 var(--forest-deep); }
+
+.bl-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.bl-weeks { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.bl-weeks li { background: var(--surface); border: 2px solid var(--line); border-radius: var(--r-sm); padding: 0.3rem; display: grid; text-align: center; }
+.bl-weeks li.bl-zero { border-color: var(--honey); background: var(--honey-soft); }
+.bl-bar { display: flex; gap: 2px; margin: 0.5rem 0; font-size: 0.85rem; font-weight: 700; }
+.bl-bar span { background: var(--leaf-soft); border: 1px solid var(--leaf); padding: 0.4rem 0.3rem; border-radius: var(--r-sm); text-align: center; min-width: 2.4rem; }
+.bl-bar .bl-bar-x { background: var(--honey-soft); border-color: var(--honey); }
+.bl-bar .bl-bar-r { background: var(--surface); border-style: dashed; }
+.bl-bookmarks { display: flex; flex-wrap: wrap; gap: 0.2rem; font-size: 1.4rem; }
+.bl-bookmarks span:not(.bl-lit) { opacity: 0.3; }
+.bl-crossed { text-decoration: line-through; opacity: 0.6; }
+.bl-ad button { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 0.5rem; text-align: start; margin: 0.3rem 0; }
+.bl-ad button small { color: var(--ink-soft); white-space: nowrap; }
