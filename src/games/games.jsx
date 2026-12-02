@@ -15,7 +15,7 @@ function Pack({ part, pass, retry }) {
       /* @__PURE__ */ jsx("p", { children: "יש בקופה 10 אגוזים. כרטיס לסרט עולה 10, וגם משחק עולה 10. הכניסו את הקופה לבילוי אחד וגלו מה מחכה לפעם אחרת. נסו גם את הבחירה השנייה." }),
       /* @__PURE__ */ jsx("div", { className: "bl-choice-grid", children: [["סרט", ""], ["משחק", ""]].map(([s, e2]) => /* @__PURE__ */ jsxs("button", { className: pick === s ? "bl-selected" : "", type: "button", onClick: () => {
         setPick(s);
-        setTried([.../* @__PURE__ */ new Set([...tried, s])]);
+        setTried((prev) => [.../* @__PURE__ */ new Set([...prev, s])]);
       }, children: [
         /* @__PURE__ */ jsx(ItemIcon, { kind: s }),
         /* @__PURE__ */ jsx("b", { children: s }),
@@ -46,8 +46,8 @@ function Pack({ part, pass, retry }) {
           s
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("button", { type: "button", className: items[s] === "now" ? "bl-selected" : "", onClick: () => setItems({ ...items, [s]: "now" }), children: "נוסיף לתיק עכשיו" }),
-          /* @__PURE__ */ jsx("button", { type: "button", className: items[s] === "later" ? "bl-selected" : "", onClick: () => setItems({ ...items, [s]: "later" }), children: "נשאיר בחוץ היום" })
+          /* @__PURE__ */ jsx("button", { type: "button", className: items[s] === "now" ? "bl-selected" : "", onClick: () => setItems((prev) => ({ ...prev, [s]: "now" })), children: "נוסיף לתיק עכשיו" }),
+          /* @__PURE__ */ jsx("button", { type: "button", className: items[s] === "later" ? "bl-selected" : "", onClick: () => setItems((prev) => ({ ...prev, [s]: "later" })), children: "נשאיר בחוץ היום" })
         ] })
       ] }, s)),
       /* @__PURE__ */ jsx(ne2, { onClick: () => {
@@ -122,7 +122,7 @@ function Pack({ part, pass, retry }) {
       ] }),
       /* @__PURE__ */ jsxs(ne2, { onClick: () => {
         if (qty < 6) return retry("ההזמנה עוד לא מספיקה לשש מחברות. הוסיפו או החליפו חבילה.");
-        setChecked([.../* @__PURE__ */ new Set([...checked, key])]);
+        setChecked((prev) => [.../* @__PURE__ */ new Set([...prev, key])]);
         if ((/* @__PURE__ */ new Set([...checked, key])).size < 2) return retry("שמנו לב למחיר הכולל ולעודף. שנו את ההזמנה ובדקו אפשרות מספיקה אחרת.");
         pass("שתי קטנות עולות 24 לשש, וענקית עולה 30 לעשר. מחיר זול ליחידה יכול לעלות יותר בסך הכול. אם יש שימוש עתידי אמיתי לעודף, גם זה שיקול. לא חייבים לקנות כאן שום דבר.");
       }, children: [
@@ -233,7 +233,7 @@ function Pack({ part, pass, retry }) {
     return /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx("h3", { children: "מתנה עם סימן שאלה" }),
       /* @__PURE__ */ jsx("p", { children: "מודעה דמיונית מבקשת שם, כתובת ותמונה תמורת מתנה. אין כאן שדות אמיתיים ולא שולחים דבר. בנו סדר פעולה בטוח בלחיצה על הפעולות, ואז תרגלו אותו בקול." }),
-      /* @__PURE__ */ jsx("div", { className: "bl-token-row", children: actions.filter((s) => !order.includes(s)).map((s) => /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setOrder([...order, s]), children: s }, s)) }),
+      /* @__PURE__ */ jsx("div", { className: "bl-token-row", children: actions.filter((s) => !order.includes(s)).map((s) => /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setOrder((prev) => [...prev, s]), children: s }, s)) }),
       /* @__PURE__ */ jsx("ol", { className: "bl-sequence", children: order.map((s, i) => /* @__PURE__ */ jsxs("li", { children: [
         /* @__PURE__ */ jsx("span", { children: s }),
         /* @__PURE__ */ jsx("button", { type: "button", "aria-label": `הסרת שלב ${i + 1}`, onClick: () => setOrder(order.filter((_2, j) => j !== i)), children: "להחזיר" })
@@ -312,7 +312,7 @@ function Pack({ part, pass, retry }) {
     return /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx("h3", { children: "פותחים חלונות, לא מבטיחים עתיד" }),
       /* @__PURE__ */ jsx("p", { children: "פתחו את שלושת החלונות. המספרים הומצאו להסבר, ולא מתארים ריבית מוצעת או הסתברויות אמיתיות." }),
-      /* @__PURE__ */ jsx("div", { className: "bl-scenarios", children: vals.map(([key, title, text]) => /* @__PURE__ */ jsxs("button", { type: "button", className: seen.includes(key) ? "bl-selected" : "", onClick: () => setSeen([.../* @__PURE__ */ new Set([...seen, key])]), children: [
+      /* @__PURE__ */ jsx("div", { className: "bl-scenarios", children: vals.map(([key, title, text]) => /* @__PURE__ */ jsxs("button", { type: "button", className: seen.includes(key) ? "bl-selected" : "", onClick: () => setSeen((prev) => [.../* @__PURE__ */ new Set([...prev, key])]), children: [
         /* @__PURE__ */ jsx("b", { children: title }),
         /* @__PURE__ */ jsx("span", { children: seen.includes(key) ? text : "לפתיחת החלון" })
       ] }, key)) }),
@@ -336,7 +336,7 @@ function Pack({ part, pass, retry }) {
         " \xB7 בגינה: ",
         n
       ] }),
-      /* @__PURE__ */ jsx("div", { className: "bl-scenarios", children: [["good", " עונה טובה", good], ["bad", " עונה קשה", bad]].map(([key, title, val]) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setSeen([.../* @__PURE__ */ new Set([...seen, String(key)])]), className: seen.includes(String(key)) ? "bl-selected" : "", children: [
+      /* @__PURE__ */ jsx("div", { className: "bl-scenarios", children: [["good", " עונה טובה", good], ["bad", " עונה קשה", bad]].map(([key, title, val]) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setSeen((prev) => [.../* @__PURE__ */ new Set([...prev, String(key)])]), className: seen.includes(String(key)) ? "bl-selected" : "", children: [
         /* @__PURE__ */ jsx("b", { children: title }),
         /* @__PURE__ */ jsx("span", { children: seen.includes(String(key)) ? `${money(Number(val))} אגוזים בסוף העונה` : "פתיחת תרחיש" })
       ] }, key)) }),
@@ -426,7 +426,7 @@ function Pack({ part, pass, retry }) {
       /* @__PURE__ */ jsxs(ne2, { variant: "secondary", onClick: () => {
         if (total !== 100) return retry("חלקו מאה בדיוק, בלי ליצור או להעלים אגוזים.");
         setWeather(true);
-        setSeen([.../* @__PURE__ */ new Set([...seen, key])]);
+        setSeen((prev) => [.../* @__PURE__ */ new Set([...prev, key])]);
       }, children: [
         "פותחים קלף ",
         part === 1 ? "פגיעה בגינה הראשונה" : "בצורת משותפת"
