@@ -7,7 +7,7 @@ import { useVoice } from "../audio.jsx";
 import { MikaPanel } from "../components/Mika.jsx";
 import { Chip } from "../ui.jsx";
 import forestUrl from "../assets/forest.jpg";
-import mikaAvatarUrl from "../assets/mika-avatar.jpg";
+import mikaAvatarUrl from "../assets/mika-avatar.png";
 
 // תחנות על שביל מתפתל (אחוזים בתוך המפה). המסלול מתחיל למטה־ימין ומטפס למעלה.
 const STOPS = [

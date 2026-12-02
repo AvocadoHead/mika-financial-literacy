@@ -1,14 +1,19 @@
 // מיקה הסנאית - דיוקן הדמות.
-// משבצת איור: התמונה באה מ-src/assets/mika-avatar.jpg. כשאייל מייצר איור סופי,
-// מחליפים את הקובץ באותו שם והדיוקן מתעדכן בכל האפליקציה.
+// משבצות איור: ארבע תנוחות מ-src/assets/mika-{idle,happy,thinking,talking}.png
+// ודיוקן עגול mika-avatar.png למפת היער. איור סופי של אייל מחליף את הקבצים באותם שמות.
 import React from "react";
 import { useVoice } from "../audio.jsx";
-import avatarUrl from "../assets/mika-avatar.jpg";
+import idleUrl from "../assets/mika-idle.png";
+import happyUrl from "../assets/mika-happy.png";
+import thinkingUrl from "../assets/mika-thinking.png";
+import talkingUrl from "../assets/mika-talking.png";
+
+const PORTRAITS = { idle: idleUrl, happy: happyUrl, thinking: thinkingUrl, talking: talkingUrl };
 
 export function Mika({ mood = "idle", size = 120 }) {
   return (
     <div className={`mk-mika mk-mika--${mood}`} style={{ width: size, height: size }} aria-label="מיקה הסנאית" role="img">
-      <img className="mk-mika-img" src={avatarUrl} alt="" width={size} height={size} />
+      <img className="mk-mika-img" src={PORTRAITS[mood] || idleUrl} alt="" width={size} height={size} />
     </div>
   );
 }
