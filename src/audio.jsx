@@ -7,7 +7,14 @@ const narrUrl = (logical) => `audio/narr/${logical}.mp3`;
 
 const VoiceCtx = createContext(null);
 
-export function VoiceProvider({ children, onMood }) {
+export function VoiceProvider({ children }) {
+  const [mood, setMoodState] = useState("idle");
+  const moodTimer = useRef(null);
+  const onMood = useCallback((m) => {
+    if (moodTimer.current) window.clearTimeout(moodTimer.current);
+    setMoodState(m);
+    if (m !== "idle") moodTimer.current = window.setTimeout(() => setMoodState("idle"), 2800);
+  }, []);
   const [enabled, setEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [guide, setGuide] = useState("");
@@ -61,7 +68,7 @@ export function VoiceProvider({ children, onMood }) {
     setEnabled((v) => { if (v) stop(); return !v; });
   }, [stop]);
 
-  const value = { enabled, playing, guide, setGuide: setGuide, guide2: guide, say, react, read, stop, playSeq, toggle, guideSet: setGuide };
+  const value = { mood, setMood: onMood, enabled, playing, guide, setGuide: setGuide, guide2: guide, say, react, read, stop, playSeq, toggle, guideSet: setGuide };
   return <VoiceCtx.Provider value={value}>{children}</VoiceCtx.Provider>;
 }
 

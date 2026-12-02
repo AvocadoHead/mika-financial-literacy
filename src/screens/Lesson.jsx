@@ -16,9 +16,8 @@ const burst = () => confetti({ particleCount: 90, spread: 75, origin: { y: 0.7 }
 export default function LessonScreen({ id }) {
   const l = lessons.find((x) => x.id === id);
   const { p, update, ready } = useCourse();
-  const { say, stop, guide, read, enabled, playSeq } = useVoice();
+  const { say, stop, guide, read, enabled, playSeq, mood, setMood } = useVoice();
   const [stage, setStage] = useState(0);
-  const [mood, setMood] = useState("idle");
   const narrated = useRef("");
 
   useEffect(() => {
@@ -40,7 +39,6 @@ export default function LessonScreen({ id }) {
     }
     setMood("happy");
     burst();
-    window.setTimeout(() => setMood("idle"), 2500);
   };
 
   useEffect(() => {
