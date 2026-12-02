@@ -1,7 +1,9 @@
 import React from "react";
 import { Btn, Counter, NutPile, ItemIcon, HearAll, money } from "../ui.jsx";
 import { useVoice } from "../audio.jsx";
-const jsx = React.createElement, jsxs = React.createElement, Fragment = React.Fragment;
+// jsx-runtime signature: (type, props, key) — key must become props.key for createElement
+const _jx = (type, props, key) => React.createElement(type, key === undefined || key === null ? props : { ...props, key });
+const jsx = _jx, jsxs = _jx, Fragment = React.Fragment;
 const ne2 = Btn;
 const useBalut = useVoice;
 const useState = React.useState;
