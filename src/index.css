@@ -91,7 +91,8 @@ main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 0 1rem 4
   background: var(--surface); border: 2px solid var(--line);
   border-radius: var(--r-xl); padding: 0.9rem 1rem; margin: 1rem 0;
 }
-.mk-mika { flex-shrink: 0; }
+.mk-mika { flex-shrink: 0; border-radius: 50%; }
+.mk-mika-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid var(--honey); box-shadow: var(--shadow); background: var(--honey-soft); }
 .mk-panel-body { flex: 1; }
 .mk-panel-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .mk-panel-row b { color: var(--acorn-deep); }
@@ -319,4 +320,28 @@ main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 0 1rem 4
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
+}
+
+/* --- מפת שביל היער --- */
+.mk-trail { position: relative; border-radius: var(--r-xl); overflow: hidden; height: 168vw; max-height: 820px; min-height: 600px; margin-top: 0.6rem; box-shadow: var(--shadow); }
+.mk-trail-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mk-trail-scrim { position: absolute; inset: 0; background: oklch(0.30 0.05 150 / 0.40); }
+.mk-trail-path { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mk-trail-path path { stroke: oklch(0.94 0.05 90 / 0.9); stroke-width: 3px; stroke-dasharray: 0.018 0.014; stroke-linecap: round; }
+.mk-trail-legend { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.6rem; color: var(--ink-soft); font-size: 0.85rem; font-weight: 700; }
+.mk-stop { position: absolute; transform: translate(-50%, -50%); display: flex; direction: ltr; flex-direction: row; align-items: center; gap: 0.35rem; text-decoration: none; z-index: 2; }
+.mk-stop-flip { flex-direction: row-reverse; }
+.mk-stop-dot { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; background: oklch(0.99 0.008 95 / 0.94); color: var(--forest-deep); border: 2px solid var(--honey); transition: transform 0.12s ease; }
+.mk-stop-label { font-size: 0.72rem; font-weight: 700; background: oklch(0.99 0.008 95 / 0.94); padding: 0.05rem 0.45rem; border-radius: var(--r-sm); color: var(--ink); max-width: 112px; text-align: center; line-height: 1.35; }
+.mk-stop-done .mk-stop-dot { background: var(--forest); color: #fff; border-color: var(--forest); }
+.mk-stop-current .mk-stop-dot { background: var(--honey); border-color: #fff; animation: mk-stop-pulse 1.8s ease-in-out infinite; }
+.mk-stop-locked .mk-stop-dot { background: oklch(0.35 0.04 150 / 0.75); color: oklch(0.87 0.03 95); border-color: transparent; }
+.mk-stop-locked .mk-stop-label { opacity: 0.75; }
+.mk-stop:active .mk-stop-dot { transform: scale(0.9); }
+@keyframes mk-stop-pulse { 0%, 100% { box-shadow: 0 0 0 0 oklch(0.82 0.11 85 / 0.55); } 50% { box-shadow: 0 0 0 11px oklch(0.82 0.11 85 / 0); } }
+.mk-trail-mika { position: absolute; transform: translate(-50%, -120%); transition: left 0.7s ease, top 0.7s ease; z-index: 3; pointer-events: none; }
+.mk-trail-mika img { width: 54px; height: 54px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 3px 10px oklch(0.2 0.03 150 / 0.5); animation: mk-bob 2.6s ease-in-out infinite; }
+@media (min-width: 700px) {
+  .mk-trail { height: 760px; }
+  .mk-stop-dot { width: 50px; height: 50px; font-size: 1.05rem; }
 }
