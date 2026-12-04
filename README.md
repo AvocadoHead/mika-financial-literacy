@@ -1,16 +1,28 @@
-# React + Vite
+# מיקה הסנאית · ערב אחד להדליק את היער
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A Hebrew, right-to-left financial literacy game for ages 8–12. The forest trail has 12 stations and two challenges per station. All prices and transactions are simulated.
 
-Currently, two official plugins are available:
+## Verify locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm ci
+npm run build
+npm run lint
+node --test scripts/trail-rules.test.mjs
+npm run preview -- --port 4194 --strictPort
+```
 
-## React Compiler
+The browser smoke test uses Playwright Core and a local Chromium installation (no runtime dependency):
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+PLAYWRIGHT_MODULE=/path/to/playwright-core/index.mjs \
+CHROMIUM_BIN=/path/to/chromium node scripts/trail-smoke.mjs
+```
 
-## Expanding the Oxlint configuration
+It traverses all 24 challenges at mobile width and checks retries, keyboard selection, resuming after reload, the existing progress and journal format, and early refusal of an unclear offer. Existing lesson completions are preserved; an in-progress lesson from the old version starts at its new opening. The rewrite does not play the old recordings. Optional reading uses a locally installed Hebrew voice only; no voice, account, or network call is required for any activity.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+`src/trail/content.json` holds the story and lesson copy. `src/trail/stages.js` holds the screen-level choices and checks. Existing hash routes such as `#/lesson/1` and the existing `mika-progress-v1` key are retained.
+
+## Release
+
+Merging source to `main` is separate from publishing GitHub Pages. The Pages branch is `gh-pages`. Build from the exact merged source before updating that branch; verify the public URL serves the intended build. Do not infer publication from the source merge.
