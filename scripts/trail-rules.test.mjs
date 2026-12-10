@@ -40,8 +40,8 @@ test('a revised lunch can maintain food and reserve in different ways',()=>{
  assert.ok(check('4.2',0,[2]))
 })
 test('safety choices do not require a particular order or collection of data',()=>{
- for(const choice of [[0],[1]])assert.equal(check('5.2',0,choice),null)
- for(const choice of [[2],[3]])assert.ok(check('5.2',0,choice))
+ for(const choice of [[0,1],[1,0]])assert.equal(check('5.2',0,choice),null)
+ for(const choice of [[0],[1],[2],[3],[0,1,2]])assert.ok(check('5.2',0,choice))
  assert.ok(check('12.2',0,[0,2,3]))
  assert.equal(check('12.2',0,[1]),null)
  for(const choice of [[0],[1]])assert.equal(check('12.2',2,choice),null)
@@ -99,4 +99,35 @@ test('all spoken lesson rounds use explicit or already spelled-out Hebrew',()=>{
  assert.doesNotMatch(heard('9.2',0),/עשרים ושניים|שמונים ושמונה/)
  assert.match(heard('11.2',1),/לחמנייה.*מחברת.*תפוח/)
  assert.match(heard('12.1',1),/עשרה אגוזים/)
+})
+
+
+test('every new select-all prompt matches its exact accepted answer set',()=>{
+ for(const [id,round,answer,reject] of [
+  ['1.1',4,[0,1],[2]],['4.2',1,[0,1,2],[3]],['5.1',1,[0,1],[2]],
+  ['5.2',0,[0,1],[2,3]],['7.2',1,[0,1,2],[]],
+ ]){
+  const stage=stages[id][round]
+  assert.equal(stage.multiple,true,id)
+  assert.match(stage.prompt,/סמנו את כל/,id)
+  assert.match(narrationFor({id},stage,round),/סמנו את כל/,id)
+  for(const set of [answer,[...answer].reverse()]) assert.equal(check(id,round,set),null,id)
+  for(const set of [[],answer.slice(1),...reject.map(i=>[...answer,i])]) assert.ok(check(id,round,set),id)
+  assert.ok(stage.pass,id)
+ }
+})
+test('new math cues offer the data without giving away the computation',()=>{
+ const [unit,saving,skip,decline]=[['2.1',1],['3.1',1],['3.2',0],['9.2',0]].map(([id,n])=>stages[id][n])
+ assert.ok(unit.options.every(({price})=>price==null))
+ assert.match(unit.prompt,/בכמה/)
+ assert.match(saving.prompt,/אחרי כמה שבועות/)
+ assert.equal(saving.preview,undefined)
+ assert.doesNotMatch(skip.visual.join(' '),/10|עשירי/)
+ assert.doesNotMatch(strip(narrationFor({id:'3.2'},skip,0)),/עשירי|שבוע עשר|שבוע עשרה/)
+ assert.doesNotMatch(decline.visual.join(' ')+decline.hint,/22|88/)
+ assert.equal(check('2.1',1,[0]),null)
+ assert.equal(check('3.1',1,[1]),null)
+ assert.equal(check('3.2',0,[1]),null)
+ assert.equal(check('9.2',0,[0]),null)
+ assert.match(stages['10.1'][0].prompt,/סמנו את הגינה שנפגעה בשתי התוכניות/)
 })
