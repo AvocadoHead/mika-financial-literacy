@@ -6,6 +6,7 @@ import forest from '../assets/forest.jpg'
 import content from './content.json'
 import { stages, verdict } from './stages.js'
 import { narrationFor } from './narration.js'
+import { recordingFor } from './recordings.js'
 import './trail.css'
 
 const chapters = content
@@ -68,6 +69,9 @@ function Voice({script, stageKey, label='השמעת ההנחיה'}) {
  const [voice,setVoice]=useState(null)
  const [reading,setReading]=useState(false)
  const [hasHe,setHasHe]=useState(true)
+ const [clipDead,setClipDead]=useState(false)
+ const audioRef=useRef(null)
+ const clip=clipDead?null:recordingFor(script)
  const system=typeof window==='undefined'?null:window.speechSynthesis
  useEffect(()=>{
   if(!system)return
@@ -83,11 +87,20 @@ function Voice({script, stageKey, label='השמעת ההנחיה'}) {
   get();system.addEventListener('voiceschanged',get)
   return ()=>system.removeEventListener('voiceschanged',get)
  },[system])
- useEffect(()=>()=>system?.cancel(),[system,stageKey])
- if(!hasHe)return <p className="trail-voice-note">במכשיר הזה אין קריינות עברית מובנית. אפשר לקרוא את הטקסט על המסך.</p>
- if(!voice)return null
+ useEffect(()=>()=>{system?.cancel();audioRef.current?.pause()},[system,stageKey])
+ if(!clip&&!hasHe)return <p className="trail-voice-note">במכשיר הזה אין קריינות עברית מובנית. אפשר לקרוא את הטקסט על המסך.</p>
+ if(!clip&&!voice)return null
  return <Press className="trail-voice" onClick={()=>{
-  if(reading){system.cancel();setReading(false);return}
+  if(reading){system?.cancel();audioRef.current?.pause();setReading(false);return}
+  if(clip){
+   const el=audioRef.current||new Audio(clip)
+   audioRef.current=el
+   el.onended=()=>setReading(false)
+   el.onerror=()=>{setClipDead(true);setReading(false)}
+   el.currentTime=0
+   el.play().then(()=>setReading(true)).catch(()=>{setClipDead(true);setReading(false)})
+   return
+  }
   const utter=new SpeechSynthesisUtterance(script)
   utter.voice=voice;utter.lang='he-IL';utter.rate=0.98
   utter.onend=utter.onerror=()=>setReading(false)
@@ -168,7 +181,7 @@ function Counters({stage,input,change,locked}) {
 
 const welcomeTitle='מיקה, תיק אחד ויער שלם'
 const welcomeStory='״כשהשמש תשקע, נחפש כוכבים,״ אומרת מיקה. היא מושכת ברוכסן. התיק לא נסגר.'
-const welcomeRole='עזרו למיקה ולתום לבחור מה לקחת, על מה להוציא אגוזי משחק, ומה לשמור להפתעות. אם משהו לא מסתדר, אפשר לנסות אחרת.'
+const welcomeRole='עזרו למיקה ולתום לבחור מה לקחת, על מה להוציא אֱגוֹזֵי משחק, ומה לשמור להפתעות. אם משהו לא מסתדר, אפשר לנסות אחרת.'
 
 function nextStation(p) {
  const active=chapters.find(c=>c.id===p.trailLast&&!p.done.includes(c.id))
