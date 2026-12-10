@@ -15,6 +15,8 @@
 .trail-welcome-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin-top:1rem}
 .trail-welcome-map{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 .7rem;text-decoration:underline!important;text-underline-offset:.2em;font-weight:600}
 .trail-welcome .trail-welcome-note{margin:.8rem 0 0;color:#f1dfc5;font-size:.91rem}
+.trail-welcome .trail-voice{color:#f1dfc5!important;font-size:.94rem;margin-top:.25rem}
+.trail-welcome .trail-voice+.trail-welcome-note{margin-top:0}
 .trail-welcome :focus-visible{outline-color:#ffecad}
 .trail-map-intro{max-width:none}
 .trail-app h1,.trail-app h2,.trail-app h3{line-height:1.22;font-weight:850;margin:0}.trail-app h1{font-size:clamp(1.75rem,5.1vw,3rem);letter-spacing:normal}.trail-app h2{font-size:clamp(1.12rem,3.6vw,1.47rem);letter-spacing:normal}.trail-app p{margin:.65rem 0 1rem}.trail-kicker{color:#6b4b30;font-weight:760;letter-spacing:normal;font-size:.88rem}.trail-cta{padding:.7rem 1.15rem;display:inline-flex;min-height:49px;align-items:center;justify-content:center;border:2px solid #0e3b2a;border-radius:.85rem;background:var(--forest);color:white!important;font-weight:820!important;text-align:center;box-shadow:0 .2rem 0 #0b2c21;line-height:1.3}

@@ -212,11 +212,29 @@ try {
  const spoken=await voice.newPage()
  await spoken.addInitScript(()=>{
   window.spokenScripts=[]
+  window.speechCancellations=0
   Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[{localService:true,lang:'he-IL'}],
-   addEventListener:()=>{},removeEventListener:()=>{},cancel:()=>{},speak:utter=>window.spokenScripts.push(utter.text)}})
+   addEventListener:()=>{},removeEventListener:()=>{},cancel:()=>window.speechCancellations++,speak:utter=>window.spokenScripts.push(utter.text)}})
   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
  })
+ await spoken.goto(app)
+ const opener=spoken.getByRole('button',{name:/השמעת הסיפור/})
+ await opener.waitFor()
+ assert.deepEqual(await spoken.evaluate(()=>window.spokenScripts),[])
+ await opener.click()
+ const openingText=await spoken.evaluate(()=>window.spokenScripts[0])
+ assert.match(openingText,/נחפש כוכבים.*התיק לא נסגר/)
+ assert.match(openingText,/עזרו למיקה ולתום.*אפשר לנסות אחרת/)
+ await spoken.getByRole('button',{name:/עצירת הקריינות/}).click()
+ assert.equal(await spoken.evaluate(()=>window.speechCancellations),1)
+ await opener.click()
+ assert.equal(await spoken.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true)
+ if(process.env.MIKA_WELCOME_SCREENSHOTS)await spoken.screenshot({path:process.env.MIKA_WELCOME_SCREENSHOTS+'/welcome-local-voice-390.png',fullPage:true})
+ await spoken.getByRole('link',{name:'למפת היער'}).click()
+ await spoken.getByRole('heading',{name:'מפת היער'}).waitFor()
+ await spoken.waitForFunction(()=>window.speechCancellations>=2)
  await spoken.goto(app+'#/lesson/7')
+ await spoken.evaluate(()=>{window.spokenScripts=[]})
  await spoken.getByRole('button',{name:/לאתגר:/}).click()
  await spoken.getByRole('button',{name:/השמעת ההנחיה/}).click()
  await spoken.locator('[data-choice="1"]').click()
@@ -230,7 +248,7 @@ try {
  await spoken.getByRole('button',{name:/עצירת הקריינות/}).click()
  await spoken.getByRole('button',{name:/השמעת ההנחיה/}).waitFor()
  await voice.close()
- const silent=await browser.newContext()
+ const silent=await browser.newContext({viewport:{width:320,height:640},isMobile:true,hasTouch:true})
  const noLocalSpeech=await silent.newPage()
  await noLocalSpeech.addInitScript(()=>{
   Object.defineProperty(window,'speechSynthesis',{value:{
@@ -238,6 +256,10 @@ try {
    addEventListener:()=>{},removeEventListener:()=>{},cancel:()=>{},speak:()=>{throw Error('A remote voice should never be used')}
   }})
  })
+ await noLocalSpeech.goto(app)
+ await noLocalSpeech.getByRole('heading',{name:'מיקה, תיק אחד ויער שלם'}).waitFor()
+ assert.equal(await noLocalSpeech.getByRole('button',{name:/השמעת הסיפור/}).count(),0)
+ assert.equal(await noLocalSpeech.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true)
  await noLocalSpeech.goto(app+'#/lesson/7')
  await noLocalSpeech.getByRole('button',{name:/לאתגר:/}).click()
  assert.equal(await noLocalSpeech.getByRole('button',{name:/השמעת ההנחיה/}).count(),0)
@@ -247,5 +269,5 @@ try {
  await noLocalSpeech.locator('[data-challenge="7.1"][data-stage="1"]').waitFor()
  await silent.close()
 
- console.log('24/24 challenges; 12/12 completions; mobile layout; keyboard selection; retry; reload; legacy progress; price evidence; rain feedback; direct decline; narration text and stop with mocked local speech; fresh welcome, resume, map, deep link, reset, local Heebo, no cross-origin requests (320/390/1280px).')
+ console.log('24/24 challenges; 12/12 completions; mobile layout; keyboard selection; retry; reload; legacy progress; price evidence; rain feedback; direct decline; opening/round narration text, no autoplay, stop and route cancellation with mocked local speech; fresh welcome, resume, map, deep link, reset, local Heebo, no cross-origin requests (320/390/1280px).')
 } finally { await browser.close() }

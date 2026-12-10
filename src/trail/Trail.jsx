@@ -64,7 +64,7 @@ function usePageFocus(key) {
  return ref
 }
 
-function Voice({script, stageKey}) {
+function Voice({script, stageKey, label='השמעת ההנחיה'}) {
  const [voice,setVoice]=useState(null)
  const [reading,setReading]=useState(false)
  const system=typeof window==='undefined'?null:window.speechSynthesis
@@ -82,7 +82,7 @@ function Voice({script, stageKey}) {
   utter.voice=voice;utter.lang='he-IL';utter.rate=0.98
   utter.onend=utter.onerror=()=>setReading(false)
   system.speak(utter);setReading(true)
- }}>{reading?'■ עצירת הקריינות':'◖ השמעת ההנחיה'}</Press>
+ }}>{reading?'■ עצירת הקריינות':'◖ '+label}</Press>
 }
 
 function Bars({items}) {
@@ -183,6 +183,7 @@ function Welcome({p}) {
     {resume&&<Link className="trail-cta" to={chapterHref(resume.id)}>{returning?'ממשיכים: '+resume.title:'פותחים את התיק'}</Link>}
     <Link className={resume?'trail-welcome-map':'trail-cta'} aria-label="למפת היער" to="/map">למפת היער</Link>
    </div>
+   {!returning&&<Voice script={welcomeStory+' '+welcomeRole} stageKey="welcome" label="השמעת הסיפור"/>}
    {!returning&&<p className="trail-welcome-note">האגוזים במשחק. לא מוציאים כסף אמיתי.</p>}
   </div>
  </section>
