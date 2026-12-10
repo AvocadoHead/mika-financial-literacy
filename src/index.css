@@ -1,4 +1,11 @@
 /* מיקה הסנאית - מערכת עיצוב */
+@font-face {
+  font-family: Heebo;
+  src: url("./assets/Heebo-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   --bg: oklch(0.965 0.018 95);
   --surface: oklch(0.99 0.008 95);
@@ -20,7 +27,7 @@
   --r-md: 1rem;
   --r-sm: 0.5rem;
   --shadow: 0 2px 0 oklch(0.80 0.03 95);
-  --font: "Heebo", "Rubik", "Noto Sans Hebrew", "Segoe UI", Arial, sans-serif;
+  --font: Heebo, "Noto Sans Hebrew", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }

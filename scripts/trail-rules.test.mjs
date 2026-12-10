@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {stages, verdict} from '../src/trail/stages.js'
+import {narrationFor} from '../src/trail/narration.js'
 
 const content=JSON.parse(readFileSync(new URL('../src/trail/content.json',import.meta.url)))
 const check=(id,n,input)=>verdict(stages[id][n],input)
@@ -78,4 +79,23 @@ test('party reflection and feedback match the two plans and preserve all valid o
   assert.match(rain.pass([before],after),words)
   assert.match(rain.pass([before],after),/עשרה אגוזים נשארו ברזרבה/)
  }
+})
+
+test('all spoken lesson rounds use explicit or already spelled-out Hebrew',()=>{
+ for(const chapter of content)for(const c of chapter.challenges){
+  for(const [round,stage] of stages[c.id].entries()){
+   const words=narrationFor(c,stage,round)
+   assert.ok(words.trim(),c.id+' round '+round)
+   assert.doesNotMatch(words,/[0-9%]/,c.id+' round '+round)
+  }
+ }
+ const heard=(id,round)=>narrationFor(content.flatMap(c=>c.challenges).find(c=>c.id===id),stages[id][round],round)
+ assert.match(heard('2.1',0),/שלוש מחברות.*חמש מחברות.*עשרים וחמישה אגוזים/)
+ assert.match(heard('3.1',1),/חמישה אגוזים בכל שבוע/)
+ assert.match(heard('7.1',0),/עֶשֶׂר מגירות/)
+ assert.match(heard('7.1',1),/חמישים אגוזים ועֶשֶׂר מגירות/)
+ assert.doesNotMatch(heard('7.1',1),/(?<![א-ת])חמש(?![א-ת])/)
+ assert.doesNotMatch(heard('9.2',0),/עשרים ושניים|שמונים ושמונה/)
+ assert.match(heard('11.2',1),/לחמנייה.*מחברת.*תפוח/)
+ assert.match(heard('12.1',1),/עֲשָׂרָה אגוזים/)
 })
