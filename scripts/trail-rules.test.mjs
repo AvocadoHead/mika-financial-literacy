@@ -52,3 +52,30 @@ test('scenario thresholds and final reserve are preserved',()=>{
  assert.ok(check('12.1',1,[0,1]))
  for(const choice of [[],[0,2],[1,2]])assert.equal(check('12.1',1,choice),null)
 })
+
+test('the second drawer instruction includes the new amount but not the solution',()=>{
+ const round=stages['7.1'][1]
+ assert.match(round.prompt,/חמישים אגוזים ועשר מגירות/)
+ assert.match(round.prompt,/שווה בשווה/)
+ assert.doesNotMatch(round.prompt,/(?<![א-ת])חמש(?![א-ת])|(?<!\d)5(?!\d)/)
+ assert.equal(check('7.1',1,[2]),null)
+})
+test('price evidence opens at first and remains visible when comparing headlines',()=>{
+ const [reveal,compare]=stages['11.2']
+ assert.equal(reveal.showAll,undefined)
+ assert.equal(compare.showAll,true)
+ assert.equal(verdict(compare,[1]),null)
+})
+test('party reflection and feedback match the two plans and preserve all valid options',()=>{
+ const [,rain,reflection]=stages['12.1']
+ for(const [before,after,answer,words] of [
+  [[1,2],[1,2],2,/אותן תוספות/], [[0,1],[1],0,/ויתרתם/], [[0,1],[0,2],1,/שילוב אחר/],
+  [[],[],2,/בלי תוספות/], [[],[2],3,/הוספתם/], [[1,2],[2,1],2,/אותן תוספות/],
+ ]){
+  assert.equal(verdict(rain,after),null)
+  assert.equal(verdict(reflection,[answer],[before,after]),null)
+  assert.notEqual(verdict(reflection,[(answer+1)%4],[before,after]),null)
+  assert.match(rain.pass([before],after),words)
+  assert.match(rain.pass([before],after),/עשרה אגוזים נשארו ברזרבה/)
+ }
+})

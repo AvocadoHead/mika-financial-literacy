@@ -9,7 +9,7 @@ import './trail.css'
 const chapters = content
 const blank = (part=0) => ({part,round:0,input:[],history:[],carry:{},locked:false})
 const icons=['🎒','📒','🔭','🛶','🪧','🔖','🗄️','🌱','⚙️','🌦️','🧺','🌙']
-const release = 'forest-trail-v2'
+const release = 'forest-trail-v2.1'
 const doneMark = '✓'
 const chapterHref = id => '/lesson/'+id
 const zoneIcons=['✦','❖','☾']
@@ -98,7 +98,7 @@ function Visual({stage,input,result}) {
   <path d="M26 13V110H271" stroke="#bca981" fill="none"/><path d="M39 71L146 50L250 25" stroke="#21614f" strokeWidth="5" fill="none"/><path d="M39 71L146 50L250 96" stroke="#934526" strokeWidth="4" strokeDasharray="7 5" fill="none"/><g fill="#29382b" fontSize="15"><text x="265" y="29">א׳</text><text x="265" y="101">ב׳</text></g>
  </svg><DataTable headers={['קו','תחילה','שנה ראשונה','שנה שנייה']} rows={[[ 'א׳',100,110,121],['ב׳',100,110,88]]} caption="אגוזים במשחק"/>
  </>
- if(kind==='prices')return <DataTable headers={['פריט','בהתחלה','באמצע','עכשיו']} rows={priceRows.map((r,i)=>result||input.includes(i)?r:[r[0],'—','—','—'])} caption="מחירים באגוזים"/>
+ if(kind==='prices')return <DataTable headers={['פריט','בהתחלה','באמצע','עכשיו']} rows={priceRows.map((r,i)=>stage.showAll||result||input.includes(i)?r:[r[0],'—','—','—'])} caption="מחירים באגוזים"/>
  if(kind==='gardens')return <DataTable headers={['תוכנית','גינה א׳','גינה ב׳','גינה ג׳']} rows={[[ 'א׳',input.includes(0)?0:100,0,0],['ב׳',input.includes(1)?0:40,30,30]]} caption="אגוזים בכל גינה"/>
  if(kind==='drought')return <DataTable headers={['סבב חדש','גינה א׳','גינה ב׳','גינה ג׳']} rows={[[ 'אגוזים',...([40,30,30].map((v,i)=>v-(input.includes(i)?10:0)))]]} caption="אגוזים בכל גינה"/>
  if(kind==='savings')return <><Bars items={visual}/><div className="trail-path" aria-label="מסלול חיסכון, 15 מתוך 60">{Array.from({length:12},(_,i)=><span key={i} data-filled={i<3}/>)}</div></>
@@ -179,11 +179,22 @@ function Grownups({reset}) {
  return <article className="trail-card">
  <p className="trail-kicker">למבוגרים</p><h1 ref={focus} tabIndex="-1">איך היער עובד</h1>
  <p>שתים־עשרה תחנות לילדים בגילי 8–12. בוחרים, מנסים, ורואים מה משתנה. אפשר לחזור לכל תחנה בלי לאבד הישגים. משימות ההמשך הן רשות.</p>
- <p>כל האגוזים, המחירים והעסקאות בדויים. אין רכישות, פרסומות, כניסה לחשבון או הקלטה. ההתקדמות נשמרת רק במכשיר הזה.</p>
+ <p>כל האגוזים, המחירים והעסקאות בדויים. אין רכישות, פרסומות, כניסה לחשבון או הקלטה. ההתקדמות נשמרת רק במכשיר הזה. אם שמרתם רשומה ביומן בגרסה הקודמת, אפשר עדיין לקרוא אותה בתחנה שלה.</p>
  <p>הקראה זמינה כשמותקן קול מקומי בעברית. בלי קול עברי כל ההנחיות נשארות זמינות כטקסט.</p>
  <Press className="trail-option" onClick={()=>{if(window.confirm('למחוק את ההתקדמות במכשיר הזה?'))reset()}}>מחיקת ההתקדמות במכשיר</Press>
  <p>טקסט ופדגוגיה: נועה מורד ואיל איזנמן. פיתוח: צוות מיקה.</p>
  </article>
+}
+
+function SavedJournal({note,moods}) {
+ const text=typeof note==='string'?note:''
+ const list=(Array.isArray(moods)?moods:[moods]).filter(mood=>typeof mood==='string'&&mood.trim())
+ if(!text.trim()&&!list.length)return null
+ return <details className="trail-card trail-saved-journal">
+  <summary>מה שמרתם ביומן בתחנה הזאת?</summary>
+  {text.trim()&&<p className="trail-journal-note" dir="auto">{text}</p>}
+  {list.length>0&&<ul aria-label="הרגשות ששמרתם">{list.map((mood,i)=><li dir="auto" key={i}>{mood}</li>)}</ul>}
+ </details>
 }
 
 function Lesson({chapter,p,update}) {
@@ -204,23 +215,28 @@ function Lesson({chapter,p,update}) {
  }
  const step=()=>{
   if(!stage)return
-  const next=sequence[round+1]
+  const next=state.declined?null:sequence[round+1]
   if(next){persist({...state,round:round+1,input:next.carry?(carry[next.carry]||[]):[],history:[...history,input],locked:false})}
   else persist({...blank(part+1),carry},part===2,challenge.id)
   setHint('')
  }
  const check=()=>{
-  const issue=verdict(stage,input)
+  const issue=verdict(stage,input,history)
   setHint(issue==='נבדוק שוב את הנתונים. אפשר לשנות את הבחירה בלי להתחיל מחדש.'&&longHint?longHint:issue||'')
   if(issue)return
   persist({...state,locked:true,carry:stage.carry?{...carry,[stage.carry]:input}:carry})
   requestAnimationFrame(()=>cta.current?.focus({preventScroll:true}))
  }
+ const decline=()=>{
+  persist({...state,locked:true,declined:true})
+  setHint('')
+  requestAnimationFrame(()=>cta.current?.focus({preventScroll:true}))
+ }
  const change=value=>{persist({...state,input:value});setHint('')}
  const longHint=challenge?.hint
  const lastInChallenge=Boolean(sequence&&round===sequence.length-1)
- const after=stage?.next||(lastInChallenge?(part===1?'לאתגר: '+challenges[1].title:(id===12?'להדליק את האורות':'לסיום התחנה')):destinations[challenge?.id]?.[round]||'לשלב הבא')
- const feedback=typeof stage?.pass==='function'?stage.pass(history,input):stage?.pass||(lastInChallenge&&!challenge.feedback.includes('{')&&!challenge.feedback.includes(' / ')?challenge.feedback:'✓ אפשר להמשיך.')
+ const after=state.declined?'להדליק את האורות':stage?.next||(lastInChallenge?(part===1?'לאתגר: '+challenges[1].title:(id===12?'להדליק את האורות':'לסיום התחנה')):destinations[challenge?.id]?.[round]||'לשלב הבא')
+ const feedback=state.declined?stage?.decline?.feedback:typeof stage?.pass==='function'?stage.pass(history,input):stage?.pass||(lastInChallenge&&!challenge.feedback.includes('{')&&!challenge.feedback.includes(' / ')?challenge.feedback:'✓ אפשר להמשיך.')
  return <>
  <div className="trail-status"><span>תחנה <Num>{id}</Num> מתוך <Num>12</Num></span>
  <progress aria-label="התקדמות בתחנה" value={part} max={3}/><span>{part===0?'פתיחה':part===3?'סיום':<>אתגר <Num>{part}</Num> מתוך <Num>2</Num></>}</span></div>
@@ -239,16 +255,19 @@ function Lesson({chapter,p,update}) {
  {round===0&&<p className="trail-context">{challenge.context}</p>}
  <h2>{stage.prompt}</h2>
  <Voice key={part+'-'+round} script={[round===0?challenge.context:'',stage.prompt].filter(Boolean).join(' ')} stageKey={part+'-'+round}/>
- <Visual stage={stage} input={input} result={locked}/>
- {stage.rows?<Counters stage={stage} input={input} change={change} locked={locked}/>:<Options stage={stage} input={input} history={history} change={change} locked={locked}/>}
- {stage.extra&&!locked&&<Press className="trail-linkbutton" onClick={step}>{stage.extra}</Press>}
+ {!state.declined&&<>
+  <Visual stage={stage} input={input} result={locked}/>
+  {stage.rows?<Counters stage={stage} input={input} change={change} locked={locked}/>:<Options stage={stage} input={input} history={history} change={change} locked={locked}/>}
+ </>}
+ {stage.decline&&!locked&&<Press className="trail-linkbutton" onClick={decline}>{stage.decline.label}</Press>}
  {hint&&<div className="trail-feedback trail-retry" role="status"><b>עוד רגע</b> {hint}</div>}
  {locked&&<div className="trail-feedback" role="status"><b aria-hidden="true">✓</b> {feedback}</div>}
  <div className="trail-actions">
   {locked?<button className="trail-cta" ref={cta} type="button" data-next="" onClick={step}>{after}</button>:<Press className="trail-cta" data-check="" onClick={check}>{stage.check||'בדיקת הבחירה'}</Press>}
-  {!locked&&longHint&&<details><summary>רמז</summary><p>{stage.hint||longHint}</p></details>}
+  {!locked&&longHint&&<details><summary>רמז</summary><p>{(typeof stage.hint==='function'?stage.hint(history):stage.hint)||longHint}</p></details>}
  </div>
  </article>}
+ <SavedJournal note={p.journal?.[id]} moods={p.feelings?.[id]}/>
  </>
 }
 

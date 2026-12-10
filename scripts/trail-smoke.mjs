@@ -58,6 +58,12 @@ try {
      assert.match(await stage.locator('.trail-retry').innerText(),/באותה שעה/)
      await stage.locator('[data-choice="1"]').click()
     }
+    if(id==='11.2'&&round===1){
+     const evidence=stage.getByRole('table',{name:'מחירים באגוזים'})
+     assert.equal(await evidence.locator('td').count(),9)
+     assert.doesNotMatch(await evidence.innerText(),/—/)
+     assert.match(await evidence.getByRole('row',{name:/מחברת/}).innerText(),/20/)
+    }
     if(id==='12.1'&&round===1){
      assert.equal(await stage.locator('[data-choice="0"]').getAttribute('aria-pressed'),'true')
      assert.equal(await stage.locator('[data-choice="1"]').getAttribute('aria-pressed'),'true')
@@ -76,6 +82,7 @@ try {
     await stage.locator('[data-check]').click()
     const issue=await stage.locator('.trail-retry').allTextContents()
     assert.deepEqual(issue,[],`${id} round ${round+1}: ${issue.join(' ')}`)
+    if(id==='12.1'&&round===1)assert.match(await stage.locator('.trail-feedback').innerText(),/ויתרתם על תוספת/)
     await stage.locator('[data-next]').click()
    }
    seen.push(id)
@@ -92,9 +99,17 @@ try {
  const returning=await browser.newContext({viewport:{width:1280,height:800}})
  const desktop=await returning.newPage()
  await desktop.addInitScript(k=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({
-  done:[1], challenges:['1.1','1.2','2.1'], missions:[1],journal:{1:'פתק ישן'},feelings:{1:'שמח'}
+  done:[1], challenges:['1.1','1.2','2.1'], missions:[1],journal:{1:'פתק בדיקה'},feelings:{1:['שמח']}
  }))},key)
- await desktop.goto(app)
+ await desktop.goto(app+'#/lesson/1')
+ const openSavedJournal=async()=>{
+  const past=desktop.locator('.trail-saved-journal')
+  await past.locator('summary').click()
+  await past.getByText('פתק בדיקה',{exact:true}).waitFor()
+  await past.getByRole('list',{name:'הרגשות ששמרתם'}).getByText('שמח',{exact:true}).waitFor()
+ }
+ await openSavedJournal()
+ await desktop.getByRole('link',{name:'מפת היער',exact:true}).click()
  await desktop.getByRole('link',{name:'ממשיכים: התמנון עם התג הגדול'}).click()
  await desktop.getByRole('button',{name:/לאתגר:/}).click()
  await desktop.locator('[data-counter="0"] [data-inc]').click()
@@ -103,9 +118,11 @@ try {
  const legacy=await desktop.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
  assert.deepEqual(legacy.done,[1])
  assert.deepEqual(legacy.challenges,['1.1','1.2','2.1'])
- assert.deepEqual(legacy.journal,{1:'פתק ישן'})
+ assert.deepEqual(legacy.journal,{1:'פתק בדיקה'})
  assert.deepEqual(legacy.missions,[1])
- assert.deepEqual(legacy.feelings,{1:'שמח'})
+ assert.deepEqual(legacy.feelings,{1:['שמח']})
+ await desktop.goto(app+'#/lesson/1')
+ await openSavedJournal()
  await desktop.goto(app+'#/lesson/12')
  await desktop.getByRole('button',{name:/לאתגר:/}).click()
  await desktop.locator('[data-check]').click()
@@ -116,7 +133,37 @@ try {
  await desktop.locator('[data-check]').click()
  await desktop.locator('[data-next]').click()
  await desktop.getByRole('button',{name:'לא תודה, בלי לברר'}).click()
- assert.equal(await desktop.locator('[data-challenge="12.2"]').getAttribute('data-stage'),'1')
+ const decline=desktop.locator('[data-challenge="12.2"]')
+ assert.equal(await decline.getAttribute('data-stage'),'0')
+ assert.match(await decline.locator('.trail-feedback').innerText(),/לא להתחייב בלי מחיר מלא/)
+ await desktop.reload()
+ await desktop.getByRole('button',{name:'להדליק את האורות'}).click()
+ await desktop.getByRole('heading',{name:'היער נדלק'}).waitFor()
+ assert.ok((await desktop.evaluate(k=>JSON.parse(localStorage.getItem(k)).challenges,key)).includes('12.2'))
  await returning.close()
- console.log('24/24 challenge IDs; 12/12 completions; mobile layout; keyboard selection; retry; reload; legacy progress; early decline.')
+
+ const voice=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ const spoken=await voice.newPage()
+ await spoken.addInitScript(()=>{
+  window.spokenScripts=[]
+  Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[{localService:true,lang:'he-IL'}],
+   addEventListener:()=>{},removeEventListener:()=>{},cancel:()=>{},speak:utter=>window.spokenScripts.push(utter.text)}})
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
+ })
+ await spoken.goto(app+'#/lesson/7')
+ await spoken.getByRole('button',{name:/לאתגר:/}).click()
+ await spoken.getByRole('button',{name:/השמעת ההנחיה/}).click()
+ await spoken.locator('[data-choice="1"]').click()
+ await spoken.locator('[data-check]').click()
+ await spoken.locator('[data-next]').click()
+ await spoken.getByRole('button',{name:/השמעת ההנחיה/}).click()
+ const scripts=await spoken.evaluate(()=>window.spokenScripts)
+ assert.match(scripts[0],/100 אגוזים/)
+ assert.match(scripts[1],/חמישים אגוזים ועשר מגירות/)
+ assert.doesNotMatch(scripts[1],/(?<![א-ת])חמש(?![א-ת])|(?<!\d)5(?!\d)/)
+ await spoken.getByRole('button',{name:/עצירת הקריינות/}).click()
+ await spoken.getByRole('button',{name:/השמעת ההנחיה/}).waitFor()
+ await voice.close()
+
+ console.log('24/24 challenges; 12/12 completions; mobile layout; keyboard selection; retry; reload; legacy progress; price evidence; rain feedback; direct decline; narration text and stop with mocked local speech.')
 } finally { await browser.close() }

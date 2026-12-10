@@ -24,3 +24,4 @@
 @media(max-width:350px){.trail-options:not(.trail-compact),.trail-map ol{grid-template-columns:1fr}.trail-header{padding-inline:.55rem}.trail-header nav{gap:.35rem}}
 @media(prefers-reduced-motion:no-preference){.trail-cta,.trail-option{transition:background-color 100ms,transform 100ms}.trail-feedback{animation:trail-reveal 190ms ease-out both}@keyframes trail-reveal{from{opacity:.55;transform:translateY(.25rem)}to{opacity:1;transform:none}}}
 .trail-takeaway{padding:.65rem .85rem;border-inline-start:3px solid #65896a;border-radius:.45rem;background:#edf4e6}
+.trail-saved-journal{margin-top:1rem;padding-block:.35rem .5rem}.trail-saved-journal .trail-journal-note{white-space:pre-wrap;overflow-wrap:anywhere;text-align:start}.trail-saved-journal ul{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;margin:.4rem 0 .6rem;padding:0}.trail-saved-journal li{background:var(--mint);padding:.2rem .55rem;border-radius:.5rem;overflow-wrap:anywhere}
