@@ -67,14 +67,24 @@ function usePageFocus(key) {
 function Voice({script, stageKey, label='השמעת ההנחיה'}) {
  const [voice,setVoice]=useState(null)
  const [reading,setReading]=useState(false)
+ const [hasHe,setHasHe]=useState(true)
  const system=typeof window==='undefined'?null:window.speechSynthesis
  useEffect(()=>{
   if(!system)return
-  const get=()=>setVoice(system.getVoices().find(v=>v.localService&&/^he(?:-|$)/i.test(v.lang))||null)
+  const get=()=>{
+   const he=system.getVoices().filter(v=>/^he(?:-|$)/i.test(v.lang))
+   const pick=he.find(v=>v.localService&&/carmit|hila|female/i.test(v.name))
+    ||he.find(v=>/carmit|hila|female/i.test(v.name))
+    ||he.find(v=>v.localService)
+    ||he[0]||null
+   setVoice(pick)
+   setHasHe(he.length>0)
+  }
   get();system.addEventListener('voiceschanged',get)
   return ()=>system.removeEventListener('voiceschanged',get)
  },[system])
  useEffect(()=>()=>system?.cancel(),[system,stageKey])
+ if(!hasHe)return <p className="trail-voice-note">במכשיר הזה אין קריינות עברית מובנית. אפשר לקרוא את הטקסט על המסך.</p>
  if(!voice)return null
  return <Press className="trail-voice" onClick={()=>{
   if(reading){system.cancel();setReading(false);return}
