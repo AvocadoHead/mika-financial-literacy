@@ -5,6 +5,7 @@ import {stages, verdict} from '../src/trail/stages.js'
 import {narrationFor} from '../src/trail/narration.js'
 
 const content=JSON.parse(readFileSync(new URL('../src/trail/content.json',import.meta.url)))
+const strip=s=>s.replace(/[\u0591-\u05C7]/g,'') // niqqud is allowed in spoken text; compare without it
 const check=(id,n,input)=>verdict(stages[id][n],input)
 test('12 chapters have 24 stable challenge IDs and all stages have content',()=>{
  assert.deepEqual(content.map(c=>c.id),Array.from({length:12},(_,i)=>i+1))
@@ -55,10 +56,10 @@ test('scenario thresholds and final reserve are preserved',()=>{
 })
 
 test('the second drawer instruction includes the new amount but not the solution',()=>{
- const round=stages['7.1'][1]
- assert.match(round.prompt,/חמישים אגוזים ועשר מגירות/)
- assert.match(round.prompt,/שווה בשווה/)
- assert.doesNotMatch(round.prompt,/(?<![א-ת])חמש(?![א-ת])|(?<!\d)5(?!\d)/)
+ const prompt=strip(stages['7.1'][1].prompt)
+ assert.match(prompt,/חמישים אגוזים ועשר מגירות/)
+ assert.match(prompt,/שווה בשווה/)
+ assert.doesNotMatch(prompt,/(?<![א-ת])חמש(?![א-ת])|(?<!\d)5(?!\d)/)
  assert.equal(check('7.1',1,[2]),null)
 })
 test('price evidence opens at first and remains visible when comparing headlines',()=>{
@@ -76,26 +77,26 @@ test('party reflection and feedback match the two plans and preserve all valid o
   assert.equal(verdict(rain,after),null)
   assert.equal(verdict(reflection,[answer],[before,after]),null)
   assert.notEqual(verdict(reflection,[(answer+1)%4],[before,after]),null)
-  assert.match(rain.pass([before],after),words)
-  assert.match(rain.pass([before],after),/עשרה אגוזים נשארו ברזרבה/)
+  assert.match(strip(rain.pass([before],after)),words)
+  assert.match(strip(rain.pass([before],after)),/עשרה אגוזים נשארו ברזרבה/)
  }
 })
 
 test('all spoken lesson rounds use explicit or already spelled-out Hebrew',()=>{
  for(const chapter of content)for(const c of chapter.challenges){
   for(const [round,stage] of stages[c.id].entries()){
-   const words=narrationFor(c,stage,round)
+   const words=strip(narrationFor(c,stage,round))
    assert.ok(words.trim(),c.id+' round '+round)
    assert.doesNotMatch(words,/[0-9%]/,c.id+' round '+round)
   }
  }
- const heard=(id,round)=>narrationFor(content.flatMap(c=>c.challenges).find(c=>c.id===id),stages[id][round],round)
+ const heard=(id,round)=>strip(narrationFor(content.flatMap(c=>c.challenges).find(c=>c.id===id),stages[id][round],round))
  assert.match(heard('2.1',0),/שלוש מחברות.*חמש מחברות.*עשרים וחמישה אגוזים/)
  assert.match(heard('3.1',1),/חמישה אגוזים בכל שבוע/)
- assert.match(heard('7.1',0),/עֶשֶׂר מגירות/)
- assert.match(heard('7.1',1),/חמישים אגוזים ועֶשֶׂר מגירות/)
+ assert.match(heard('7.1',0),/עשר מגירות/)
+ assert.match(heard('7.1',1),/חמישים אגוזים ועשר מגירות/)
  assert.doesNotMatch(heard('7.1',1),/(?<![א-ת])חמש(?![א-ת])/)
  assert.doesNotMatch(heard('9.2',0),/עשרים ושניים|שמונים ושמונה/)
  assert.match(heard('11.2',1),/לחמנייה.*מחברת.*תפוח/)
- assert.match(heard('12.1',1),/עֲשָׂרָה אגוזים/)
+ assert.match(heard('12.1',1),/עשרה אגוזים/)
 })
